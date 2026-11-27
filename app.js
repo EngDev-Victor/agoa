@@ -4,11 +4,25 @@
 const $ = (id) => document.getElementById(id);
 const CFG = window.AGORA_CONFIG || { supabaseUrl: "", supabaseAnonKey: "" };
 const NUVEM = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+const GOOGLE_ATIVO = false; // ligar depois de configurar o provider no Supabase
+const VISITANTE_KEY = "agoa-visitante";
+
+function loadVisitante() {
+  try { return NUVEM && localStorage.getItem(VISITANTE_KEY) === "1"; }
+  catch (e) { return false; }
+}
+function saveVisitante() {
+  try {
+    if (visitante) localStorage.setItem(VISITANTE_KEY, "1");
+    else localStorage.removeItem(VISITANTE_KEY);
+  } catch (e) {}
+}
 
 let state = loadEstado();
 let perfil = loadPerfil();
 let sessao = loadSessao();
-let view = sessao ? "casa" : "entrar";
+let visitante = loadVisitante();
+let view = sessao || visitante ? "casa" : "entrar";
 let cenaAtual = null, sub = "ask", rascunho = novoRascunho(), feedback = null;
 let capAtual = null, installPrompt = null, sincronizando = false;
 
@@ -104,11 +118,13 @@ function espelharSessao(session) {
     access_token: session.access_token, refresh_token: session.refresh_token,
     expires_in: session.expires_in, user: session.user
   } : null;
+  if (session && visitante) { visitante = false; saveVisitante(); }
   saveSessao();
   renderHeader();
 }
 
 async function aposLogin(mensagem) {
+  visitante = false; saveVisitante();
   if (location.search) history.replaceState({}, "", urlRetorno());
   await carregarNuvem();
   view = "casa";
@@ -200,7 +216,7 @@ async function sbRedefinir(senha) {
 
 async function sbSair() {
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-  sessao = null; saveSessao(); modoEntrada = "entrar"; view = "entrar";
+  sessao = null; visitante = false; saveVisitante(); saveSessao(); modoEntrada = "entrar"; view = "entrar";
   renderEntrar(); renderCasa(); renderPerfil(); renderHeader();
   showView("vEntrar", null);
   toast("Você saiu da sua conta.");
@@ -253,8 +269,23 @@ const NAV_ITEMS = [
   { id: "navPerfil", view: "vPerfil", label: "Perfil", icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>` }
 ];
 
+function soLeitura() { return NUVEM && !sessao && visitante; }
+function exigirConta(mensagem) {
+  if (!soLeitura()) return false;
+  toast(mensagem || "Modo visita: entre para responder e salvar progresso.");
+  return true;
+}
+function aplicarModoVisitante() {
+  const travar = soLeitura();
+  document.body.classList.toggle("modo-visitante", travar);
+  ["btnApagar", "btnSync", "apelido", "tamanhoTexto", "know", "dontKnow"].forEach(id => {
+    const el = $(id);
+    if (el) el.disabled = travar;
+  });
+}
+
 function irPara(n) {
-  if (!sessao && NUVEM) { goEntrar(); return; }
+  if (!sessao && !visitante && NUVEM) { goEntrar(); return; }
   showView(n.view, n.id);
   if (n.view === "vCasa") renderCasa();
   if (n.view === "vBiblio") renderShelf();
@@ -283,6 +314,7 @@ function showView(v, navKey) {
     $(`${n.id}-top`)?.classList.toggle("on", n.id === navKey);
   });
   document.body.classList.toggle("auth-page", v === "vEntrar");
+  aplicarModoVisitante();
   window.scrollTo({ top: 0 });
 }
 function goEntrar() {
@@ -310,7 +342,7 @@ function renderHeader() {
     st.innerHTML = `<span class="dot-status"></span>${esc((sessao.user.email || "conta").split("@")[0])}`;
     sair.classList.remove("hidden");
   } else {
-    st.innerHTML = `<span class="dot-status local"></span>${NUVEM ? "visitante" : "local"}`;
+    st.innerHTML = `<span class="dot-status local"></span>${NUVEM ? "visitante · leitura" : "local"}`;
     sair.classList.add("hidden");
   }
   $("headerContinue").textContent = NUVEM && !sessao ? "Entrar →" : "Continuar →";
@@ -352,8 +384,10 @@ function renderEntrar() {
     html += `<div class="login-sent-icon" aria-hidden="true">✉</div>`;
   }
   if (comGoogle) {
-    html += `<button class="google-btn" id="btnGoogle" type="button" ${desativado ? "disabled" : ""}>
-      ${G_ICON}<span>Continuar com Google</span></button>
+    const googleBloqueado = !GOOGLE_ATIVO || desativado;
+    html += `<button class="google-btn" id="btnGoogle" type="button" ${googleBloqueado ? 'disabled aria-disabled="true"' : ""}
+      title="${GOOGLE_ATIVO ? "Entrar com sua conta Google" : "Disponível em breve"}">
+      ${G_ICON}<span>Continuar com Google</span>${GOOGLE_ATIVO ? "" : '<span class="google-soon">Em breve</span>'}</button>
       <div class="login-divider">ou com e-mail</div>`;
   }
   if (comForm) {
@@ -388,7 +422,7 @@ function renderEntrar() {
   }
   html += `<p class="login-error" id="loginErro" role="alert" aria-live="polite">${esc(mensagemErro)}</p>
     <button class="login-visitor" id="btnVisitante" type="button">Continuar como visitante</button>
-    <p class="login-visitor-note">Dados só neste aparelho</p>
+    <p class="login-visitor-note">Navegue e leia · sem responder nem salvar</p>
     <p class="login-legal">Ao continuar, você concorda com os
       <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
   </div>`;
@@ -417,14 +451,16 @@ function renderEntrar() {
     }
   }
 
-  if ($("btnGoogle")) $("btnGoogle").addEventListener("click", () =>
+  if (GOOGLE_ATIVO && $("btnGoogle")) $("btnGoogle").addEventListener("click", () =>
     executar($("btnGoogle"), "Conectando...", () => sbEntrarGoogle()));
 
   if ($("btnEsqueci")) $("btnEsqueci").addEventListener("click", () => trocarModo("esqueci"));
   if ($("btnCriar")) $("btnCriar").addEventListener("click", () => trocarModo("criar"));
   if ($("btnVoltar")) $("btnVoltar").addEventListener("click", () => trocarModo("entrar"));
   if ($("btnVisitante")) $("btnVisitante").addEventListener("click", () => {
-    view = "casa"; goCasa(); toast("Modo visitante: dados neste aparelho.");
+    visitante = true; saveVisitante();
+    view = "casa"; goCasa();
+    toast("Modo visita: navegue e leia. Entre para responder e salvar.");
   });
   if ($("pwToggle")) $("pwToggle").addEventListener("click", () => {
     const campo = $("loginSenha"), botao = $("pwToggle");
@@ -640,10 +676,10 @@ function renderAula(i) {
     ${cap.destaque ? `<div class="destaque"><span>${esc(cap.destaque.titulo)}</span>${esc(cap.destaque.texto)}</div>` : ""}
     <div class="quiz">
       <p class="quiz-label">Depois de ler</p>
-      <p class="quiz-q">${lido ? "Capítulo marcado como lido." : "Marque como lido quando terminar."}</p>
+      <p class="quiz-q">${soLeitura() ? "Você está explorando. Entre para marcar como lido e responder." : (lido ? "Capítulo marcado como lido." : "Marque como lido quando terminar.")}</p>
       <div class="btn-row">
-        <button class="btn" id="marcarLido">${lido ? "Lido ✓ · desmarcar" : "Marcar como lido"}</button>
-        ${cap.cenas.length ? `<button class="btn primary" id="irCenas">Ir para as ${cap.cenas.length} Cenas →</button>` : ""}
+        <button class="btn" id="marcarLido" ${soLeitura() ? 'disabled title="Entre para marcar como lido"' : ""}>${soLeitura() ? "Entre para marcar" : (lido ? "Lido ✓ · desmarcar" : "Marcar como lido")}</button>
+        ${cap.cenas.length ? `<button class="btn primary" id="irCenas" ${soLeitura() ? 'disabled title="Entre para responder"' : ""}>Ir para as ${cap.cenas.length} Cenas →</button>` : ""}
       </div>
     </div>`;
   $("prevAula").disabled = i <= 0;
@@ -655,12 +691,14 @@ function renderAula(i) {
     el.addEventListener("keydown", e => { if (e.key === "Enter") { e.stopPropagation(); openPop(el); } });
   });
   $("marcarLido").addEventListener("click", () => {
+    if (exigirConta("Modo visita: entre para marcar o capítulo como lido.")) return;
     const k = perfil.lidos.indexOf(cap.id);
     if (k >= 0) perfil.lidos.splice(k, 1); else perfil.lidos.push(cap.id);
     savePerfil(); salvarPreferenciasNuvem(); renderAula(i); toast(k >= 0 ? "Marcação removida." : "Capítulo marcado como lido.");
   });
   const ir = $("irCenas");
   if (ir) ir.addEventListener("click", () => {
+    if (exigirConta("Modo visita: entre para responder as Cenas.")) return;
     if (capituloBloqueado(cap)) { toast("Conclua o Capítulo 1 antes deste."); return; }
     const prox = proximaCena(cap.competenciaId, state);
     abrirCena(prox || cap.cenas[0]);
@@ -701,8 +739,9 @@ function renderPraticar() {
   const caps = LIVRO.capitulos.filter(c => c.cenas.length).map(cap => {
     const linhas = cap.cenas.map(id => {
       const c = CENAS[id], st = statusCena(id);
+      const visita = soLeitura();
       return `<div class="row"><span><b>${id}</b> · ${esc(c.tipo)} · ${esc(DOMINIOS[c.dominioSuperficie].nome)}</span>
-        <span><span class="pill">${esc(st)}</span> <button class="btn small" data-cena="${id}" ${st === "Bloqueada" ? "disabled" : ""}>${st === "Válida" ? "Refazer" : "Abrir"}</button></span></div>`;
+        <span><span class="pill">${esc(st)}</span> <button class="btn small" data-cena="${id}" ${visita || st === "Bloqueada" ? 'disabled title="Entre para responder"' : ""}>${visita ? "Só leitura" : (st === "Válida" ? "Refazer" : "Abrir")}</button></span></div>`;
     }).join("");
     return `<div class="profile-card"><h3>${esc(cap.numero)} · ${esc(cap.titulo)}</h3>${linhas}</div>`;
   }).join("");
@@ -714,6 +753,7 @@ function renderPraticar() {
 
 function abrirCena(id) {
   if (!CENAS[id]) return;
+  if (exigirConta("Modo visita: entre para responder as Cenas.")) return;
   if (statusCena(id) === "Bloqueada") { toast("Conclua o Capítulo 1 antes deste."); return; }
   const cap = LIVRO.capitulos.find(x => x.cenas.includes(id));
   if (cap) capAtual = cap.id;
@@ -777,6 +817,7 @@ function renderCena() {
 }
 
 async function enviar() {
+  if (exigirConta("Modo visita: entre para responder.")) return;
   const c = CENAS[cenaAtual];
   if (!c || !podeEnviar(c)) return;
   const resposta = {
@@ -861,11 +902,11 @@ function renderRevisar() {
     return `<div class="profile-card"><p class="quiz-label">Concepção ativa</p>
       <p class="claim">${esc(origem ? origem.descricao : ce.id)}</p>
       ${cx ? `<p class="small"><b>Contraste:</b> ${esc(cx.descricao)}</p>` : ""}
-      ${cena ? `<button class="btn small" data-cena="${cena.id}" style="margin-top:12px">Refazer Cena ${cena.id}</button>` : ""}</div>`;
+      ${cena ? `<button class="btn small" data-cena="${cena.id}" style="margin-top:12px" ${soLeitura() ? 'disabled title="Entre para responder"' : ""}>${soLeitura() ? "Só leitura" : `Refazer Cena ${cena.id}`}</button>` : ""}</div>`;
   }).join("") : `<div class="profile-card"><p class="small">Nenhuma concepção errada ativa.</p></div>`;
   const fracos = state.aprendiz.desempenhos.filter(d => d.resultadoQualitativo === "fraco" || d.resultadoQualitativo === "neutro").slice(-4).reverse();
   const tentativas = fracos.length ? fracos.map(d => `<div class="row"><span>${esc(d.id)} · ${esc(d.cenaId)} · ${esc(d.resultadoQualitativo)}</span>
-    <button class="btn small" data-cena="${esc(d.cenaId)}">Refazer</button></div>`).join("") : "";
+    <button class="btn small" data-cena="${esc(d.cenaId)}" ${soLeitura() ? 'disabled title="Entre para responder"' : ""}>${soLeitura() ? "Só leitura" : "Refazer"}</button></div>`).join("") : "";
   $("revRaciocinio").innerHTML = `<p class="kicker">Revisão</p><h1 style="font-size:30px">O que ficou para trás.</h1>
     <p class="note">Ideias ainda não corrigidas e Cenas para refazer.</p>${cards}
     ${tentativas ? `<div class="profile-card"><h3>Tentativas recentes</h3>${tentativas}</div>` : ""}`;
@@ -888,11 +929,11 @@ function drawDeck() {
   const area = $("deck");
   if (deckIdx >= deck.length) {
     area.innerHTML = `<div class="deck-card top"><div class="face-l">Rodada concluída</div><div class="face-b">Você sabia ${knownCount} de ${deck.length} termos.</div>
-      <div class="hint"><button class="btn" id="restart">Embaralhar de novo</button></div></div>`;
+      <div class="hint"><button class="btn" id="restart" ${soLeitura() ? "disabled" : ""}>Embaralhar de novo</button></div></div>`;
     $("counter").textContent = ""; $("know").disabled = $("dontKnow").disabled = true;
     $("restart").addEventListener("click", startCards); return;
   }
-  $("know").disabled = $("dontKnow").disabled = false;
+  $("know").disabled = $("dontKnow").disabled = soLeitura();
   const k = deck[deckIdx];
   const behind = [1,2].filter(n => deckIdx + n < deck.length).map(n => `<div class="deck-card back${n}"></div>`).reverse().join("");
   area.innerHTML = behind + `<div class="deck-card top" id="topCard">${flipped
@@ -902,6 +943,7 @@ function drawDeck() {
   $("counter").textContent = `${deckIdx + 1} de ${deck.length}`;
 }
 function throwCard(knew) {
+  if (exigirConta("Modo visita: entre para usar os cartões.")) return;
   if (animating || deckIdx >= deck.length) return;
   animating = true;
   const top = $("topCard");
@@ -939,7 +981,7 @@ function renderPerfil() {
       <button class="btn" id="btnSairPerfil" style="margin-top:14px">Sair da conta</button>`;
     $("btnSairPerfil").addEventListener("click", sbSair);
   } else {
-    conta.innerHTML = `<div class="row"><span>Modo</span><span>${NUVEM ? "visitante · dados neste aparelho" : "local · sem servidor"}</span></div>
+    conta.innerHTML = `<div class="row"><span>Modo</span><span>${NUVEM ? "visitante · somente leitura" : "local · sem servidor"}</span></div>
       <div class="row"><span>Apelido</span><span>${esc(nome)}</span></div>
       ${NUVEM ? '<button class="btn primary" id="btnEntrarPerfil" style="margin-top:14px">Entrar com e-mail</button>' : ""}`;
     const b = $("btnEntrarPerfil");
@@ -951,9 +993,16 @@ function renderPerfil() {
   inst.hidden = !installPrompt;
 }
 
-$("apelido").addEventListener("input", e => { perfil.apelido = e.target.value; savePerfil(); salvarPreferenciasNuvem(); renderHeader(); });
-$("tamanhoTexto").addEventListener("change", e => { perfil.tamanhoTexto = e.target.value; savePerfil(); aplicarPreferencias(); salvarPreferenciasNuvem(); });
+$("apelido").addEventListener("input", e => {
+  if (exigirConta("Modo visita: entre para alterar suas preferências.")) { e.target.value = perfil.apelido; return; }
+  perfil.apelido = e.target.value; savePerfil(); salvarPreferenciasNuvem(); renderHeader();
+});
+$("tamanhoTexto").addEventListener("change", e => {
+  if (exigirConta("Modo visita: entre para alterar suas preferências.")) { e.target.value = perfil.tamanhoTexto; return; }
+  perfil.tamanhoTexto = e.target.value; savePerfil(); aplicarPreferencias(); salvarPreferenciasNuvem();
+});
 $("btnApagar").addEventListener("click", async () => {
+  if (exigirConta("Modo visita: entre para apagar seus dados.")) return;
   const remoto = !!(NUVEM && sessao);
   if (!confirm(remoto
     ? "Apagar todo o seu progresso e preferências da nuvem e deste aparelho?"
@@ -968,6 +1017,7 @@ $("btnApagar").addEventListener("click", async () => {
   goCasa(); renderPerfil();
 });
 $("btnSync").addEventListener("click", async () => {
+  if (exigirConta("Modo visita: entre para sincronizar.")) return;
   if (!NUVEM || !sessao) { toast(NUVEM ? "Entre para sincronizar." : "Sem servidor configurado: dados locais."); return; }
   await carregarNuvem(); toast("Progresso atualizado do servidor.");
 });

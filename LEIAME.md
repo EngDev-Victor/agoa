@@ -19,8 +19,17 @@ da área de trabalho e o motor validado (`aurora-v3`: 9 Cenas, 5 Estados, 3 dom�
   Entrada com capa redesenhada (também compacta no celular), símbolo de coluna com
   livro e paleta azul-ardósia + bronze fosco. A frase e o rótulo `v0 · conteúdo
   provisório` saíram da Entrada (continuam no rodapé das demais telas).
-- **Google/OAuth:** ainda não configurado (Cloud Console pede pagamento daqui).
-  Botão está visível, mas só funciona depois de cadastrar o provider no Supabase.
+- **v0-9 (identidade da Entrada):** símbolo SVG redesenhado (livro aberto apoiado
+  sobre um pilar grego), reaproveitado no cabeçalho, na capa e no ícone PWA.
+  Aba do navegador e PWA com o nome apenas **Ágora**. Tagline
+  “Aprenda a pensar, não o que pensar.”; capa “ÁGORA / A ARTE DE DECIDIR /
+  CONSCIÊNCIA” e legenda “Aprenda a decidir com consciência.”. Saíram “3 capítulos ·
+  9 Cenas” e “COMO LER AFIRMAÇÕES”. O livro é maior, 2D com leve volume de lombada,
+  sem rotação, em azul-ardósia com bronze fosco. **Modo visita:** navegação e leitura
+  liberadas nas 7 telas; respostas, marcações e preferências bloqueadas até login.
+- **Google/OAuth:** desabilitado provisoriamente. O botão aparece esmaecido com
+  “Em breve” e não abre o fluxo. Para reativar: configurar o provider no Supabase
+  e trocar `GOOGLE_ATIVO` para `true` no `app.js`.
 - `_teste_responsivo.html` é auxiliar local e **não** entrou no publicado.
 
 ## Arquivos
@@ -36,8 +45,11 @@ da área de trabalho e o motor validado (`aurora-v3`: 9 Cenas, 5 Estados, 3 dom�
 | `termos.html`, `privacidade.html` | Páginas legais provisórias, linkadas na Entrada |
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | Instalação como PWA e offline |
 
-A tela de Entrada é a primeira do site: traz **Continuar com Google**, e-mail/senha,
-criar conta, esqueci minha senha e a opção **Continuar como visitante**. O cliente
+A tela de Entrada é a primeira do site: traz **Continuar com Google (Em breve,
+desabilitado)**, e-mail/senha, criar conta, esqueci minha senha e a opção
+**Continuar como visitante**. No modo visita é possível navegar pelas 7 telas,
+abrir a Biblioteca e ler os capítulos; responder Cenas, marcar como lido, salvar
+preferências, sincronizar e apagar dados ficam desabilitados até entrar. O cliente
 oficial `@supabase/supabase-js` é carregado do jsDelivr; ele cuida do fluxo PKCE,
 do retorno do Google e da renovação da sessão. Sem ele (sem internet), o login
 fica indisponível com uma aviso na própria tela.
@@ -72,7 +84,7 @@ fica indisponível com uma aviso na própria tela.
      **Google** em **Authentication → Providers** do Supabase; habilite o provider.
    - Em **Authentication → URL Configuration**, defina **Site URL** com a URL do site
      e inclua essa URL em **Redirect URLs** (ex.: `https://agoa.netlify.app/**`).
-     O retorno do login usa a própria raiz do site, com fluxo PKCE.
+     O retorno do login usa a própria raiz do site, com fluxo PKCE. Depois troque `GOOGLE_ATIVO` para `true` no `app.js`.
 
 > **Nunca** coloque a `service_role` key em nenhum arquivo publicado. Ela não é
 > necessária: as funções usam `security definer` e o cliente só tem a `anon key`.
@@ -88,10 +100,11 @@ fica indisponível com uma aviso na própria tela.
 - `salvar_preferencias(...)`: apelido, tamanho do texto e capítulos lidos.
 - `apagar_dados()`: apaga a linha do usuário (usado pelo botão **Apagar dados**).
 
-Sem configurar `config.js`, a tela de Entrada ainda aparece, mas os botões de login
-ficam desativados com um aviso — use **Continuar como visitante**. A avaliação usa o
-mesmo motor congelado no navegador e nada sai do aparelho. Serve para testar a
-interface, mas qualquer pessoa com acesso ao aparelho pode editar os dados locais.
+Sem configurar `config.js`, o site entra em modo local: os botões de login ficam
+desativados com um aviso e as respostas usam o mesmo motor congelado no navegador;
+nada sai do aparelho. Com Supabase configurado, **Continuar como visitante** é
+somente leitura: permite navegar e ler, mas não responder, marcar, sincronizar nem
+apagar. Para usar essas ações, entre com e-mail.
 
 ## 2. Publicar de graça
 
@@ -110,7 +123,7 @@ Depois de publicar, abra a URL no celular:
 `file://` abre no PC, mas **não** registra service worker nem instala PWA — é preciso HTTPS.
 
 > Ao alterar qualquer arquivo depois de publicar, suba a versão do `CACHE` no `sw.js`
-> (hoje `agoa-v0-8`; use `agoa-v0-9` na próxima). Sem isso o celular continua servindo
+> (hoje `agoa-v0-9`; use `agoa-v0-10` na próxima). Sem isso o celular continua servindo
 > a cópia antiga. `LEIAME.md` e `supabase.sql` não são servidos — mexer neles não exige
 > republicar nem subir o `CACHE`.
 

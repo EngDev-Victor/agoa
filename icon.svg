@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ágora">
+  <rect width="512" height="512" rx="96" fill="#1D4A40"/>
+  <path d="M256 96 C316 176 356 232 356 292 A100 100 0 1 1 156 292 C156 232 196 176 256 96 Z" fill="#FFFEFA"/>
+  <path d="M256 206 l32 52 -32 52 -32 -52 Z" fill="#D8A33A"/>
+  <path d="M212 366 c28 20 60 20 88 0" fill="none" stroke="#1D4A40" stroke-width="16" stroke-linecap="round"/>
+</svg>

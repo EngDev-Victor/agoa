@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ágora · v0</title>
+<meta name="theme-color" content="#1D4A40">
+<meta name="description" content="Ágora — aprenda a decidir se uma afirmação merece confiança.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logos" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="logos-body" d="M16 2.5 C21 9 24 13 24 17.8 A8 8 0 1 1 8 17.8 C8 13 11 9 16 2.5 Z" fill="currentColor"/>
+        <path class="logos-spark" d="M16 11.5 l2.6 4.1 L16 19.7 l-2.6 -4.1 Z" fill="var(--highlight)"/>
+        <path d="M12.8 23.2 c1.9 1.3 4.5 1.3 6.4 0" fill="none" stroke="var(--surface)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="brand-name">Ágora</div>
+        <div class="brand-tag">Como pensar, não o que pensar.</div>
+      </div>
+    </div>
+    <div class="header-cta-wrap">
+      <span class="status-line" id="headerStatus"></span>
+      <button class="btn primary header-cta" id="headerContinue">Continuar →</button>
+      <button class="btn header-cta hidden" id="headerSair">Sair</button>
+    </div>
+  </header>
+
+  <section id="vEntrar" class="hidden entrar-page">
+    <div class="entrar-grid">
+      <aside class="entrar-editorial" aria-hidden="true">
+        <div class="entrar-editorial-inner">
+          <div class="brand entrar-brand">
+            <svg class="logos" viewBox="0 0 32 32" aria-hidden="true">
+              <path class="logos-body" d="M16 2.5 C21 9 24 13 24 17.8 A8 8 0 1 1 8 17.8 C8 13 11 9 16 2.5 Z" fill="currentColor"/>
+              <path class="logos-spark" d="M16 11.5 l2.6 4.1 L16 19.7 l-2.6 -4.1 Z" fill="var(--highlight)"/>
+            </svg>
+            <div><div class="brand-name">Ágora</div><div class="brand-tag">Como pensar, não o que pensar.</div></div>
+          </div>
+          <div class="login-book-wrap">
+            <div class="login-book">
+              <div class="login-book-top">ÁGORA · V0</div>
+              <div class="login-book-title">COMO LER<br>AFIRMAÇÕES</div>
+              <div class="login-book-flame">✦</div>
+            </div>
+            <span class="login-book-ribbon"></span>
+          </div>
+          <p class="login-book-meta">3 capítulos · 9 Cenas</p>
+          <p class="entrar-quote">“A nota mede raciocínio,<br>nunca concordância.”</p>
+          <p class="entrar-fine">v0 · conteúdo provisório</p>
+        </div>
+      </aside>
+      <div class="entrar-side">
+        <div class="entrar-mobile-brand">
+          <svg class="logos" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="logos-body" d="M16 2.5 C21 9 24 13 24 17.8 A8 8 0 1 1 8 17.8 C8 13 11 9 16 2.5 Z" fill="currentColor"/>
+            <path class="logos-spark" d="M16 11.5 l2.6 4.1 L16 19.7 l-2.6 -4.1 Z" fill="var(--highlight)"/>
+          </svg>
+          <div><div class="brand-name">Ágora</div><div class="brand-tag">Como pensar, não o que pensar.</div></div>
+        </div>
+        <div id="entrarContent"></div>
+      </div>
+    </div>
+  </section>
+  <section id="vCasa"><div id="casaContent"></div></section>
+
+  <section id="vBiblio" class="hidden">
+    <div class="case-wrap">
+      <button class="arrow left" id="shelfPrev" aria-label="Estante anterior">‹</button>
+      <div class="bookcase" id="bookcase">
+        <div class="cornice"></div>
+        <div class="case-body">
+          <div class="side l"></div>
+          <div class="case-back"><div class="shelf-pager" id="shelfPager"></div></div>
+          <div class="side r"></div>
+        </div>
+        <div class="plinth"><span class="foot l"></span><span class="foot r"></span></div>
+      </div>
+      <button class="arrow right" id="shelfNext" aria-label="Próxima estante">›</button>
+    </div>
+    <div class="shelf-counter" id="shelfCounter" aria-live="polite">Estante 1 de 1</div>
+    <div class="dots" id="shelfDots"></div>
+    <p class="shelf-note">Toque no livro com o marcador dourado para abrir. Deslize para o lado para ver mais estantes.</p>
+  </section>
+
+  <section id="vLeitura" class="hidden">
+    <button class="back" id="backCasa">← Voltar ao início</button>
+    <article class="reader" id="reader"></article>
+    <div class="aula-nav">
+      <button class="btn" id="prevAula">← Capítulo anterior</button>
+      <button class="btn primary" id="nextAula">Próximo capítulo →</button>
+    </div>
+  </section>
+
+  <section id="vRevisar" class="hidden">
+    <div id="revRaciocinio"></div>
+    <div class="seg" role="group">
+      <button id="segCards" class="on">Cartões</button>
+      <button id="segGloss">Lista de termos</button>
+    </div>
+    <div id="revCards" class="deck-area">
+      <div class="deck" id="deck"></div>
+      <div class="deck-btns">
+        <button class="btn" id="dontKnow">Não sei</button>
+        <button class="btn primary" id="know">Sei</button>
+      </div>
+      <div class="counter" id="counter"></div>
+    </div>
+    <div id="revGloss" class="hidden">
+      <input class="search" id="search" placeholder="Buscar um termo..." aria-label="Buscar termo">
+      <div class="gl-list" id="glList"></div>
+    </div>
+  </section>
+
+  <section id="vPraticar" class="hidden"><div id="praticarContent"></div></section>
+
+  <section id="vPerfil" class="hidden">
+    <div class="profile-card">
+      <h3>Conta</h3>
+      <div id="contaContent"></div>
+    </div>
+    <div class="profile-card">
+      <h3>Seu progresso</h3>
+      <div id="progressList"></div>
+    </div>
+    <div class="profile-card">
+      <h3>Competências</h3>
+      <div id="competenciasPerfil"></div>
+    </div>
+    <div class="profile-card">
+      <h3>Preferências</h3>
+      <label class="field"><span>Apelido</span><input id="apelido" type="text" maxlength="24" placeholder="Como quer ser chamado?"></label>
+      <label class="field"><span>Tamanho do texto</span><select id="tamanhoTexto">
+        <option value="15">15 px</option><option value="17" selected>17 px</option>
+        <option value="19">19 px</option><option value="21">21 px</option>
+      </select></label>
+    </div>
+    <div class="profile-card">
+      <h3>Ajuda e sobre</h3>
+      <div class="row"><span>Como usar o Ágora</span><button class="link-btn" data-info="ajuda">Abrir →</button></div>
+      <div class="row"><span>Sobre o Ágora</span><button class="link-btn" data-info="sobre">Abrir →</button></div>
+    </div>
+    <div class="profile-card">
+      <h3>App e dados</h3>
+      <div class="btn-row">
+        <button class="btn" id="btnInstalar" hidden>Instalar app</button>
+        <button class="btn" id="btnApagar">Apagar dados</button>
+        <button class="btn" id="btnSync">Sincronizar agora</button>
+      </div>
+      <p class="note" id="syncInfo"></p>
+    </div>
+  </section>
+
+  <p class="page-foot">Ágora v0 · conteúdo provisório, motor validado. A nota mede raciocínio, nunca concordância.</p>
+</div>
+
+<nav class="bottom" id="bottomNav" aria-label="Navegação principal"></nav>
+<div class="toast" id="toast"></div>
+<div class="info-panel" id="infoPanel" hidden>
+  <div class="info-card" role="dialog" aria-modal="true">
+    <button class="info-close" id="infoClose" aria-label="Fechar">×</button>
+    <h3 id="infoTitle"></h3>
+    <p id="infoText"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

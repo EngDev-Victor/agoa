@@ -1,0 +1,21 @@
+{
+  "name": "Ágora — Como ler afirmações",
+  "short_name": "Ágora",
+  "description": "Aprenda a avaliar amostras e a distinguir correlação de causalidade.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F3EC",
+  "theme_color": "#1D4A40",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

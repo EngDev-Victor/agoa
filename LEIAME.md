@@ -15,6 +15,10 @@ da área de trabalho e o motor validado (`aurora-v3`: 9 Cenas, 5 Estados, 3 dom�
 - Validado ao vivo: criar conta, entrar, responder Cena, sair/entrar com progresso
   persistido, esqueci minha senha, 7 telas, PWA registrada, sem erro de console.
   A conta de teste e seu progresso foram removidos depois do teste.
+- **v0-5 (adaptação web):** navegação no topo no PC e barra inferior no celular;
+  Entrada com capa redesenhada (também compacta no celular), símbolo de coluna com
+  livro e paleta azul-ardósia + bronze fosco. A frase e o rótulo `v0 · conteúdo
+  provisório` saíram da Entrada (continuam no rodapé das demais telas).
 - **Google/OAuth:** ainda não configurado (Cloud Console pede pagamento daqui).
   Botão está visível, mas só funciona depois de cadastrar o provider no Supabase.
 - `_teste_responsivo.html` é auxiliar local e **não** entrou no publicado.
@@ -24,7 +28,7 @@ da área de trabalho e o motor validado (`aurora-v3`: 9 Cenas, 5 Estados, 3 dom�
 | Arquivo | Função |
 |---|---|
 | `index.html` | Casca da aplicação (Entrada, Casa, Biblioteca, Leitura, Praticar, Revisar, Perfil) |
-| `styles.css` | Identidade visual do protótipo |
+| `styles.css` | Identidade visual: paleta escopada da Entrada e layout PC/celular |
 | `motor.js` | Motor congelado + conteúdo provisório (1 livro, 3 capítulos, 9 Cenas) |
 | `app.js` | Navegação, telas, login (Google/e-mail) e sincronização |
 | `config.js` | URL e publishable key do Supabase (já preenchidas) |
@@ -106,7 +110,7 @@ Depois de publicar, abra a URL no celular:
 `file://` abre no PC, mas **não** registra service worker nem instala PWA — é preciso HTTPS.
 
 > Ao alterar qualquer arquivo depois de publicar, suba a versão do `CACHE` no `sw.js`
-> (hoje `agoa-v0-4`; use `agoa-v0-5` na próxima). Sem isso o celular continua servindo
+> (hoje `agoa-v0-8`; use `agoa-v0-9` na próxima). Sem isso o celular continua servindo
 > a cópia antiga. `LEIAME.md` e `supabase.sql` não são servidos — mexer neles não exige
 > republicar nem subir o `CACHE`.
 
@@ -120,7 +124,8 @@ Depois de publicar, abra a URL no celular:
 3. **Erro proposital**: responder errado em qualquer Cena gera Desempenho `fraco`
    e uma concepção errada ativa em **Revisar**. Refazer corrige.
 4. **Perfil**: apelido, tamanho do texto, progresso, sair, apagar dados, instalar.
-5. **Larguras**: 390 px e 320 px sem estouro horizontal.
+5. **Larguras**: 1440, 1024, 768, 390 e 320 px sem estouro horizontal. No PC as
+   abas ficam no topo; até 760 px elas viram a barra inferior fixa.
 
 Resultado esperado do percurso limpo: `amostragem: transferido`,
 `correlacao: firme`, 9 Desempenhos válidos, `proximaAtivacao: pendente` antes da

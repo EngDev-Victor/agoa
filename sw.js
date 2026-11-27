@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "agoa-v0-4";
+const CACHE = "agoa-v0-8";
 const ASSETS = [
   "./",
   "./index.html",

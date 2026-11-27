@@ -253,23 +253,35 @@ const NAV_ITEMS = [
   { id: "navPerfil", view: "vPerfil", label: "Perfil", icon: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>` }
 ];
 
+function irPara(n) {
+  if (!sessao && NUVEM) { goEntrar(); return; }
+  showView(n.view, n.id);
+  if (n.view === "vCasa") renderCasa();
+  if (n.view === "vBiblio") renderShelf();
+  if (n.view === "vRevisar") renderRevisar();
+  if (n.view === "vPraticar") renderPraticar();
+  if (n.view === "vPerfil") renderPerfil();
+}
+
 function renderNav() {
   $("bottomNav").innerHTML = NAV_ITEMS.map(n =>
-    `<button id="${n.id}" class="${n.divider ? "divider" : ""}">${n.icon}${n.label}</button>`).join("");
-  NAV_ITEMS.forEach(n => $(n.id).addEventListener("click", () => {
-    if (!sessao && NUVEM) { goEntrar(); return; }
-    showView(n.view, n.id);
-    if (n.view === "vCasa") renderCasa();
-    if (n.view === "vBiblio") renderShelf();
-    if (n.view === "vRevisar") renderRevisar();
-    if (n.view === "vPraticar") renderPraticar();
-    if (n.view === "vPerfil") renderPerfil();
-  }));
+    `<button id="${n.id}" class="${n.divider ? "divider" : ""}">${n.icon}<span>${n.label}</span></button>`).join("");
+  $("topNav").innerHTML = NAV_ITEMS.map(n =>
+    `<button id="${n.id}-top" class="${n.divider ? "divider" : ""}">${n.icon}<span>${n.label}</span></button>`).join("");
+  NAV_ITEMS.forEach(n => {
+    [`${n.id}-top`, n.id].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("click", () => irPara(n));
+    });
+  });
 }
 
 function showView(v, navKey) {
   VIEWS.forEach(x => $(x).classList.toggle("hidden", x !== v));
-  NAV_ITEMS.forEach(n => $(n.id).classList.toggle("on", n.id === navKey));
+  NAV_ITEMS.forEach(n => {
+    $(n.id)?.classList.toggle("on", n.id === navKey);
+    $(`${n.id}-top`)?.classList.toggle("on", n.id === navKey);
+  });
   document.body.classList.toggle("auth-page", v === "vEntrar");
   window.scrollTo({ top: 0 });
 }

@@ -375,130 +375,224 @@ function renderEntrar() {
   const mensagemErro = erroUrl;
   erroUrl = "";
 
-  let html = `<div class="login-card">
-    <p class="kicker">Seu espaço</p>
+  let html = `<div class="agora-login-content">
+    <p class="agora-eyebrow">Seu espaço</p>
     <h1>${modo.titulo}</h1>
-    <p class="login-sub">${modo.sub}</p>`;
-  if (desativado) html += `<p class="login-notice" role="status">${esc(loginIndisponivel)}</p>`;
-  if (modoEntrada === "enviado" || modoEntrada === "confirmar") {
-    html += `<div class="login-sent-icon" aria-hidden="true">✉</div>`;
+    <p class="agora-login-description">${modo.sub}</p>`;
+
+  if (desativado) {
+    html += `<p class="agora-login-notice" role="status">${esc(loginIndisponivel)}</p>`;
   }
+
+  if (modoEntrada === "enviado" || modoEntrada === "confirmar") {
+    html += `<div class="agora-sent-icon" aria-hidden="true">✉</div>`;
+  }
+
   if (comGoogle) {
     const googleBloqueado = !GOOGLE_ATIVO || desativado;
-    html += `<button class="google-btn" id="btnGoogle" type="button" ${googleBloqueado ? 'disabled aria-disabled="true"' : ""}
+    html += `<button class="agora-google-btn" id="btnGoogle" type="button"
+      ${googleBloqueado ? 'disabled aria-disabled="true"' : ""}
       title="${GOOGLE_ATIVO ? "Entrar com sua conta Google" : "Disponível em breve"}">
-      ${G_ICON}<span>Continuar com Google</span>${GOOGLE_ATIVO ? "" : '<span class="google-soon">Em breve</span>'}</button>
-      <div class="login-divider">ou com e-mail</div>`;
+      ${G_ICON}<span>Continuar com Google</span>${GOOGLE_ATIVO ? "" : '<span class="agora-google-soon">Em breve</span>'}
+    </button>
+    <div class="agora-divider">ou com e-mail</div>`;
   }
+
   if (comForm) {
-    html += `<form class="login-form" id="loginForm" novalidate>
-      <label class="field"><span>E-mail</span>
-        <input id="loginEmail" type="email" autocomplete="email" placeholder="voce@exemplo.com" ${desativado ? "disabled" : ""}></label>`;
+    html += `<form class="agora-form" id="loginForm" novalidate>
+      <label class="agora-field"><span>E-mail</span>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="seu@email.com" ${desativado ? "disabled" : ""}></label>`;
+
     if (comSenha) {
-      html += `<label class="field"><span>${modoEntrada === "redefinir" ? "Nova senha" : "Senha"}</span>
-        <span class="pw-wrap"><input id="loginSenha" type="password"
-          autocomplete="${modoEntrada === "entrar" ? "current-password" : "new-password"}"
-          placeholder="Pelo menos 6 caracteres" ${desativado ? "disabled" : ""}>
-          <button class="pw-toggle" id="pwToggle" type="button" aria-label="Mostrar senha" ${desativado ? "disabled" : ""}>Mostrar</button>
-        </span></label>`;
+      html += `<label class="agora-field"><span>${modoEntrada === "redefinir" ? "Nova senha" : "Senha"}</span>
+        <span class="agora-password-row">
+          <input id="loginSenha" type="password"
+            autocomplete="${modoEntrada === "entrar" ? "current-password" : "new-password"}"
+            placeholder="Sua senha" ${desativado ? "disabled" : ""}>
+          <button class="agora-show-password" id="pwToggle" type="button"
+            aria-label="Mostrar senha" ${desativado ? "disabled" : ""}>Mostrar</button>
+        </span>
+      </label>`;
     }
+
     if (modoEntrada === "criar") {
-      html += `<label class="field"><span>Confirmar senha</span>
-        <input id="loginConfirma" type="password" autocomplete="new-password" placeholder="Repita a senha" ${desativado ? "disabled" : ""}></label>
-        <p class="note" style="margin:0">A senha precisa ter pelo menos 6 caracteres.</p>`;
+      html += `<label class="agora-field"><span>Confirmar senha</span>
+        <input id="loginConfirma" type="password" autocomplete="new-password"
+          placeholder="Repita a senha" ${desativado ? "disabled" : ""}></label>
+        <p class="agora-note">A senha precisa ter pelo menos 6 caracteres.</p>`;
     }
+
     if (modoEntrada === "entrar") {
-      html += `<button class="login-forgot" id="btnEsqueci" type="button">Esqueci minha senha</button>`;
+      html += `<button class="agora-forgot" id="btnEsqueci" type="button">Esqueceu a senha?</button>`;
     }
-    html += `<button class="btn primary login-submit" id="btnSubmit" type="submit" ${desativado ? "disabled" : ""}>${modo.botao}</button>
-      </form>`;
+
+    html += `<button class="agora-login-button" id="btnSubmit" type="submit" ${desativado ? "disabled" : ""}>${modo.botao}</button>
+    </form>`;
   }
+
   if (modoEntrada === "entrar") {
-    html += `<p class="login-alt">Ainda não tem conta? <button class="link-btn-inline" id="btnCriar" type="button">Criar conta</button></p>`;
+    html += `<div class="agora-create">Ainda não tem uma conta?
+      <button id="btnCriar" type="button">Criar conta</button>
+    </div>`;
   } else if (modoEntrada === "criar") {
-    html += `<p class="login-alt">Já tem conta? <button class="link-btn-inline" id="btnVoltar" type="button">Entrar</button></p>`;
+    html += `<div class="agora-create">Já tem uma conta?
+      <button id="btnVoltar" type="button">Entrar</button>
+    </div>`;
   } else if (["esqueci", "enviado", "confirmar"].includes(modoEntrada)) {
-    html += `<p class="login-alt"><button class="link-btn-inline" id="btnVoltar" type="button">Voltar para entrar</button></p>`;
+    html += `<div class="agora-create">
+      <button id="btnVoltar" type="button">Voltar para entrar</button>
+    </div>`;
   }
-  html += `<p class="login-error" id="loginErro" role="alert" aria-live="polite">${esc(mensagemErro)}</p>
-    <button class="login-visitor" id="btnVisitante" type="button">Continuar como visitante</button>
-    <p class="login-visitor-note">Navegue e leia · sem responder nem salvar</p>
-    <p class="login-legal">Ao continuar, você concorda com os
-      <a href="termos.html">Termos de uso</a> e a <a href="privacidade.html">Política de privacidade</a>.</p>
+
+  html += `<p class="agora-login-error" id="loginErro" role="alert" aria-live="polite">${esc(mensagemErro)}</p>
+    <button class="agora-visitor" id="btnVisitante" type="button">Continuar como visitante</button>
   </div>`;
+
   $("entrarContent").innerHTML = html;
 
-  const setErro = (msg) => { const el = $("loginErro"); if (el) el.textContent = msg; };
-  const trocarModo = (novo) => { modoEntrada = novo; renderEntrar(); };
+  const setErro = (msg) => {
+    const el = $("loginErro");
+    if (el) el.textContent = msg;
+  };
+
+  const trocarModo = (novo) => {
+    modoEntrada = novo;
+    renderEntrar();
+  };
 
   async function executar(botao, rotulo, acao) {
     if (ocupado) return;
+
     ocupado = true;
+
     const botoes = Array.from($("vEntrar").querySelectorAll("button"));
     botoes.forEach(b => { b.disabled = true; });
+
     const antes = botao.innerHTML;
-    botao.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${rotulo}</span>`;
+    botao.innerHTML = `<span class="agora-spinner" aria-hidden="true"></span><span>${rotulo}</span>`;
     botao.setAttribute("aria-busy", "true");
-    try { await acao(); }
-    catch (e) { setErro(erroAmigavel(e)); }
-    finally {
+
+    try {
+      await acao();
+    } catch (e) {
+      setErro(erroAmigavel(e));
+    } finally {
       ocupado = false;
+
       if (botao.isConnected) {
         botao.innerHTML = antes;
         botao.removeAttribute("aria-busy");
-        botoes.forEach(b => { if (b.isConnected) b.disabled = desativado; });
+        botoes.forEach(b => {
+          if (b.isConnected) b.disabled = desativado;
+        });
       }
     }
   }
 
-  if (GOOGLE_ATIVO && $("btnGoogle")) $("btnGoogle").addEventListener("click", () =>
-    executar($("btnGoogle"), "Conectando...", () => sbEntrarGoogle()));
+  if (GOOGLE_ATIVO && $("btnGoogle")) {
+    $("btnGoogle").addEventListener("click", () =>
+      executar($("btnGoogle"), "Conectando...", () => sbEntrarGoogle())
+    );
+  }
 
   if ($("btnEsqueci")) $("btnEsqueci").addEventListener("click", () => trocarModo("esqueci"));
   if ($("btnCriar")) $("btnCriar").addEventListener("click", () => trocarModo("criar"));
   if ($("btnVoltar")) $("btnVoltar").addEventListener("click", () => trocarModo("entrar"));
-  if ($("btnVisitante")) $("btnVisitante").addEventListener("click", () => {
-    visitante = true; saveVisitante();
-    view = "casa"; goCasa();
-    toast("Modo visita: navegue e leia. Entre para responder e salvar.");
-  });
-  if ($("pwToggle")) $("pwToggle").addEventListener("click", () => {
-    const campo = $("loginSenha"), botao = $("pwToggle");
-    const mostrar = campo.type === "password";
-    campo.type = mostrar ? "text" : "password";
-    botao.textContent = mostrar ? "Ocultar" : "Mostrar";
-    botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
-    campo.focus();
-  });
 
-  if ($("loginForm")) $("loginForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (ocupado) return;
-    const email = $("loginEmail").value.trim();
-    const senha = $("loginSenha") ? $("loginSenha").value : "";
-    setErro("");
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setErro("Informe um e-mail válido."); return;
-    }
-    if (comSenha && senha.length < 6) {
-      setErro("Senha muito curta — use pelo menos 6 caracteres."); return;
-    }
-    if (modoEntrada === "criar" && senha !== $("loginConfirma").value) {
-      setErro("As senhas não coincidem."); return;
-    }
-    executar($("btnSubmit"), modoEntrada === "esqueci" ? "Enviando..." : "Entrando...", async () => {
-      if (modoEntrada === "esqueci") {
-        await sbRecuperar(email); trocarModo("enviado");
-      } else if (modoEntrada === "redefinir") {
-        await sbRedefinir(senha); await aposLogin("Senha atualizada. Bem-vindo!");
-      } else {
-        const resultado = await sbEntrar(email, senha, modoEntrada === "criar");
-        if (resultado === "confirmar") trocarModo("enviado");
-      }
+  if ($("btnVisitante")) {
+    $("btnVisitante").addEventListener("click", () => {
+      visitante = true;
+      saveVisitante();
+      view = "casa";
+      goCasa();
+      toast("Modo visita: navegue e leia. Entre para responder e salvar.");
     });
-  });
+  }
 
-  if (!isMobile() && $("loginEmail")) $("loginEmail").focus({ preventScroll: true });
+  if ($("pwToggle")) {
+    $("pwToggle").addEventListener("click", () => {
+      const campo = $("loginSenha");
+      const botao = $("pwToggle");
+      const mostrar = campo.type === "password";
+
+      campo.type = mostrar ? "text" : "password";
+      botao.textContent = mostrar ? "Ocultar" : "Mostrar";
+      botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+      campo.focus();
+    });
+  }
+
+  if ($("loginForm")) {
+    $("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (ocupado) return;
+
+      const email = $("loginEmail").value.trim();
+      const senha = $("loginSenha") ? $("loginSenha").value : "";
+
+      setErro("");
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setErro("Informe um e-mail válido.");
+        return;
+      }
+
+      if (comSenha && senha.length < 6) {
+        setErro("Senha muito curta — use pelo menos 6 caracteres.");
+        return;
+      }
+
+      if (modoEntrada === "criar" && senha !== $("loginConfirma").value) {
+        setErro("As senhas não coincidem.");
+        return;
+      }
+
+      executar(
+        $("btnSubmit"),
+        modoEntrada === "esqueci" ? "Enviando..." : "Entrando...",
+        async () => {
+          if (modoEntrada === "esqueci") {
+            await sbRecuperar(email);
+            trocarModo("enviado");
+          } else if (modoEntrada === "redefinir") {
+            await sbRedefinir(senha);
+            await aposLogin("Senha atualizada. Bem-vindo!");
+          } else {
+            const resultado = await sbEntrar(email, senha, modoEntrada === "criar");
+            if (resultado === "confirmar") trocarModo("enviado");
+          }
+        }
+      );
+    });
+  }
+
+  const about = $("agoraAbout");
+  const library = $("agoraLibrary");
+  const enter = $("agoraEnter");
+
+  if (about) {
+    about.addEventListener("click", () => {
+      $("infoTitle").textContent = "Sobre o Ágora";
+      $("infoText").textContent = "O Ágora é um espaço para aprender a pensar, questionar e decidir.";
+      $("infoPanel").hidden = false;
+    });
+  }
+
+  if (library) {
+    library.addEventListener("click", () => {
+      if (typeof goBiblio === "function") goBiblio();
+    });
+  }
+
+  if (enter) {
+    enter.addEventListener("click", () => {
+      document.querySelector(".agora-login-panel")?.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  if (!isMobile() && $("loginEmail")) {
+    $("loginEmail").focus({ preventScroll: true });
+  }
 }
 
 /* --------------------------- Biblioteca --------------------------- */

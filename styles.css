@@ -546,3 +546,615 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
+
+
+/* =====================================================
+   ÁGORA — NOVA TELA DE ENTRADA
+   Design editorial minimalista
+===================================================== */
+
+body.auth-page {
+  --agora-paper: #ebe9e4;
+  --agora-panel: #f5f3ee;
+  --agora-input: #ece9e3;
+  --agora-ink: #151515;
+  --agora-muted: #77736c;
+  --agora-line: rgba(20,20,20,.11);
+  --agora-gold: #a98452;
+
+  background: var(--agora-paper) !important;
+  color: var(--agora-ink);
+  padding-bottom: 0 !important;
+}
+
+body.auth-page header.top,
+body.auth-page nav.bottom,
+body.auth-page .page-foot {
+  display: none !important;
+}
+
+body.auth-page .wrap {
+  max-width: none !important;
+  padding: 0 !important;
+}
+
+body.auth-page .entrar-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: block;
+}
+
+body.auth-page .agora-login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(390px, 440px) 1fr;
+}
+
+body.auth-page .agora-login-panel {
+  min-height: 100vh;
+  padding: 34px 48px 28px;
+  background: var(--agora-panel);
+  border-right: 1px solid var(--agora-line);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 5;
+}
+
+.agora-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  width: fit-content;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+
+.agora-brand-mark {
+  width: 29px;
+  height: 29px;
+  background: var(--agora-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.agora-brand-mark::before {
+  content: "";
+  width: 13px;
+  height: 2px;
+  position: absolute;
+  top: 7px;
+  background: #c8aa78;
+}
+
+.agora-brand-mark span {
+  width: 9px;
+  height: 13px;
+  border-left: 2px solid #c8aa78;
+  border-right: 2px solid #c8aa78;
+}
+
+#entrarContent {
+  width: 100%;
+  max-width: 326px;
+  margin: auto 0;
+}
+
+.agora-eyebrow {
+  margin-bottom: 17px;
+  color: var(--agora-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .17em;
+}
+
+.agora-login-content h1 {
+  margin: 0 0 18px;
+  color: var(--agora-ink);
+  font-size: 45px;
+  line-height: .98;
+  letter-spacing: -.06em;
+  font-weight: 600;
+}
+
+.agora-login-description {
+  max-width: 300px;
+  margin: 0 0 31px;
+  color: var(--agora-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.agora-login-notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #ece9e3;
+  color: #55514b;
+  font-size: 12px;
+}
+
+.agora-google-btn {
+  width: 100%;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--agora-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--agora-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agora-google-btn:hover {
+  background: #fafafa;
+}
+
+.agora-google-btn:disabled {
+  justify-content: flex-start;
+  padding: 0 12px;
+  color: #8a867e;
+  background: #ece9e3;
+  cursor: not-allowed;
+}
+
+.agora-google-btn .g-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.agora-google-soon {
+  margin-left: auto;
+  font-size: 10px;
+  color: #8a867e;
+}
+
+.agora-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 17px 0;
+  color: #8a867e;
+  font-size: 11px;
+}
+
+.agora-divider::before,
+.agora-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--agora-line);
+}
+
+.agora-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.agora-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.agora-field > span:first-child {
+  color: #55514b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.agora-field input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgba(20,20,20,.13);
+  border-radius: 8px;
+  background: var(--agora-input);
+  color: var(--agora-ink);
+  outline: none;
+}
+
+.agora-field input::placeholder {
+  color: #9a958c;
+}
+
+.agora-field input:focus {
+  background: #fff;
+  border-color: rgba(20,20,20,.36);
+  box-shadow: 0 0 0 3px rgba(20,20,20,.045);
+}
+
+.agora-password-row {
+  position: relative;
+}
+
+.agora-password-row input {
+  padding-right: 67px;
+}
+
+.agora-show-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  color: var(--agora-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.agora-show-password:hover {
+  color: var(--agora-ink);
+}
+
+.agora-forgot {
+  align-self: flex-end;
+  margin-top: -2px;
+  background: transparent;
+  color: var(--agora-muted);
+  font-size: 11px;
+}
+
+.agora-forgot:hover {
+  color: var(--agora-ink);
+}
+
+.agora-login-button {
+  width: 100%;
+  height: 50px;
+  margin-top: 7px;
+  border-radius: 8px;
+  background: var(--agora-ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+.agora-login-button:hover {
+  background: #292929;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(0,0,0,.10);
+}
+
+.agora-create {
+  margin-top: 17px;
+  color: var(--agora-muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+.agora-create button {
+  margin-left: 3px;
+  background: transparent;
+  color: var(--agora-ink);
+  font-weight: 700;
+}
+
+.agora-create button:hover {
+  text-decoration: underline;
+}
+
+.agora-visitor {
+  width: 100%;
+  height: 43px;
+  margin-top: 12px;
+  border: 1px solid var(--agora-line);
+  border-radius: 8px;
+  background: transparent;
+  color: #4e4b46;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.agora-visitor:hover {
+  background: rgba(0,0,0,.035);
+}
+
+.agora-note {
+  margin: 0;
+  color: var(--agora-muted);
+  font-size: 11px;
+}
+
+.agora-login-error {
+  min-height: 0;
+  margin: 8px 0 0;
+  color: #8a2e2e;
+  font-size: 12px;
+}
+
+.agora-login-error:empty {
+  display: none;
+}
+
+.agora-spinner {
+  width: 15px;
+  height: 15px;
+  display: inline-block;
+  border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: agora-spin .7s linear infinite;
+}
+
+@keyframes agora-spin {
+  to { transform: rotate(360deg); }
+}
+
+.agora-login-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #8b867e;
+  font-size: 10px;
+}
+
+.agora-visual {
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 55% 45%, rgba(255,255,255,.58), transparent 32%),
+    var(--agora-paper);
+}
+
+.agora-visual::before {
+  content: "";
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid rgba(20,20,20,.045);
+  border-radius: 50%;
+}
+
+.agora-visual::after {
+  content: "";
+  position: absolute;
+  width: 430px;
+  height: 430px;
+  right: 13%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid rgba(20,20,20,.032);
+  border-radius: 50%;
+}
+
+.agora-nav {
+  position: absolute;
+  top: 31px;
+  right: 38px;
+  display: flex;
+  gap: 7px;
+  z-index: 4;
+}
+
+.agora-nav-button {
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid rgba(20,20,20,.10);
+  border-radius: 8px;
+  background: rgba(255,255,255,.30);
+  color: #494640;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.agora-nav-button:hover {
+  background: rgba(255,255,255,.70);
+}
+
+.agora-nav-button.dark {
+  background: var(--agora-ink);
+  border-color: var(--agora-ink);
+  color: #fff;
+}
+
+.agora-visual-content {
+  width: min(720px,82%);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.agora-symbol-wrap {
+  width: 320px;
+  height: 320px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1);
+  cursor: pointer;
+}
+
+.agora-symbol-wrap:hover {
+  transform: translateY(-6px);
+}
+
+.agora-symbol {
+  width: 250px;
+  height: 250px;
+  object-fit: contain;
+  filter: sepia(.34) saturate(.72) brightness(.84);
+  opacity: .96;
+  transition: transform .45s ease, filter .45s ease;
+}
+
+.agora-symbol-wrap:hover .agora-symbol {
+  transform: scale(1.025);
+  filter: sepia(.42) saturate(.82) brightness(.90);
+}
+
+.agora-symbol-message {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translate(-50%,12px);
+  padding: 9px 13px;
+  border-radius: 7px;
+  background: #171717;
+  color: #fff;
+  font-size: 11px;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.agora-symbol-wrap:hover .agora-symbol-message {
+  opacity: 1;
+  transform: translate(-50%,0);
+}
+
+.agora-visual-label {
+  margin-bottom: 11px;
+  color: #817c73;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .19em;
+}
+
+.agora-visual-content h2 {
+  max-width: 610px;
+  margin: 0 0 15px;
+  font-family: Georgia, serif;
+  font-size: clamp(42px,4.25vw,60px);
+  line-height: 1.02;
+  letter-spacing: -.047em;
+  font-weight: 500;
+}
+
+.agora-visual-content > p {
+  max-width: 430px;
+  margin: 0;
+  color: var(--agora-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.agora-explore {
+  position: absolute;
+  right: 38px;
+  bottom: 31px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8b867e;
+  font-size: 10px;
+}
+
+.agora-explore span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--agora-gold);
+}
+
+@media (max-width: 1050px) {
+  body.auth-page .agora-login {
+    grid-template-columns: 380px 1fr;
+  }
+
+  body.auth-page .agora-login-panel {
+    padding-left: 35px;
+    padding-right: 35px;
+  }
+
+  .agora-symbol-wrap {
+    width: 285px;
+    height: 285px;
+  }
+
+  .agora-symbol {
+    width: 225px;
+    height: 225px;
+  }
+}
+
+@media (max-width: 800px) {
+  body.auth-page .agora-login {
+    display: block;
+  }
+
+  body.auth-page .agora-login-panel {
+    min-height: auto;
+    padding: 28px 25px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--agora-line);
+  }
+
+  #entrarContent {
+    max-width: none;
+    margin: 70px 0 64px;
+  }
+
+  .agora-visual {
+    min-height: 570px;
+    padding: 90px 25px 60px;
+  }
+
+  .agora-nav {
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    justify-content: flex-end;
+  }
+
+  .agora-nav-button:first-child {
+    display: none;
+  }
+
+  .agora-visual::before,
+  .agora-visual::after,
+  .agora-explore {
+    display: none;
+  }
+
+  .agora-symbol-wrap {
+    width: 265px;
+    height: 265px;
+  }
+
+  .agora-symbol {
+    width: 210px;
+    height: 210px;
+  }
+
+  .agora-visual-content h2 {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 430px) {
+  .agora-nav-button {
+    padding: 0 11px;
+  }
+
+  .agora-login-content h1 {
+    font-size: 40px;
+  }
+
+  .agora-visual-content h2 {
+    font-size: 37px;
+  }
+}

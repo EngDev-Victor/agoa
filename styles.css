@@ -976,8 +976,8 @@ body.auth-page .agora-login-panel {
 }
 
 .agora-symbol-wrap {
-  width: 320px;
-  height: 320px;
+  width: 330px;
+  height: 330px;
   position: relative;
   display: flex;
   align-items: center;
@@ -991,17 +991,17 @@ body.auth-page .agora-login-panel {
 }
 
 .agora-symbol {
-  width: 250px;
-  height: 250px;
+  width: 270px;
+  height: 300px;
   object-fit: contain;
-  filter: sepia(.34) saturate(.72) brightness(.84);
-  opacity: .96;
+  filter: none;
+  opacity: 1;
   transition: transform .45s ease, filter .45s ease;
 }
 
 .agora-symbol-wrap:hover .agora-symbol {
   transform: scale(1.025);
-  filter: sepia(.42) saturate(.82) brightness(.90);
+  filter: none;
 }
 
 .agora-symbol-message {
@@ -1136,8 +1136,8 @@ body.auth-page .agora-login-panel {
   }
 
   .agora-symbol {
-    width: 210px;
-    height: 210px;
+    width: 245px;
+    height: 275px;
   }
 
   .agora-visual-content h2 {

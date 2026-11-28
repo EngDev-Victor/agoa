@@ -39,15 +39,16 @@
   .header-cta { margin-left: auto; white-space: nowrap; }
   .header-cta-wrap { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 
-  nav.top-nav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-  nav.top-nav button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 12px;
+  nav.top-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  nav.top-nav button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 11px; border: 0; border-radius: 8px; background: transparent;
     border: 0; border-radius: var(--radius-btn); background: none; color: var(--muted); font-size: 14px;
     transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
   nav.top-nav button svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  nav.top-nav button:hover { color: var(--primary); background: var(--surface-2); }
-  nav.top-nav button.on { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
-  nav.top-nav button.divider { margin-left: 8px; position: relative; }
-  nav.top-nav button.divider::before { content: ""; position: absolute; left: -6px; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+  nav.top-nav button:hover { color: var(--primary); background: transparent; }
+  nav.top-nav button.on { color: var(--primary); background: transparent; font-weight: 600; position: relative; }
+  nav.top-nav button.on::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 2px; height: 1.5px; background: currentColor; border-radius: 2px; }
+  nav.top-nav button.divider { margin-left: 10px; position: relative; }
+  nav.top-nav button.divider::before { content: ""; position: absolute; left: -7px; top: 11px; bottom: 11px; width: 1px; background: var(--line); }
   body.auth-page nav.top-nav { display: none !important; }
   nav.top-nav + .header-cta-wrap { margin-left: 0; }
 
